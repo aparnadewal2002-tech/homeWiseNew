@@ -1,0 +1,239 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+
+  --color-canvas: #f6f4ef;
+  --color-canvas-soft: #faf8f3;
+  --color-canvas-deep: #eeeae1;
+  --color-ink-900: #1a1a17;
+  --color-ink-700: #3c3c38;
+  --color-ink-600: #4a4a45;
+  --color-ink-500: #6b6b65;
+  --color-ink-400: #8a8a83;
+  --color-ink-300: #a8a8a1;
+  --color-ink-200: #cfcec7;
+  --color-ink-100: #e7e5de;
+  --color-trust: #4f6942;
+  --color-trust-tint: #f1f4ef;
+  --color-caution: #b98132;
+  --color-caution-tint: #fbf3ea;
+  --color-info: #4e6f7a;
+  --color-info-tint: #eef3f5;
+  --color-sage-500: #4f6942;
+  --color-sage-600: #3d5333;
+  --color-sage-100: #e2e8dc;
+  --color-sage-300: #9aae8c;
+  --color-ember-400: #b98132;
+  --color-ember-500: #8e601e;
+  --color-ember-100: #f5e4ce;
+  --color-sky-500: #4e6f7a;
+  --color-sky-700: #2e4850;
+  --color-sky-100: #d9e4e9;
+  --color-hairline: rgba(26, 26, 23, 0.06);
+  --color-hairline-strong: rgba(26, 26, 23, 0.1);
+
+  --radius-card: 24px;
+  --radius-btn: 16px;
+  --radius-chip: 10px;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+  }
+
+  body {
+    @apply m-0 min-w-[320px] bg-canvas font-sans text-ink-900 antialiased;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  input,
+  textarea {
+    font-family: inherit;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-200) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-ink-200);
+    border-radius: 2px;
+  }
+}
+
+@layer utilities {
+  .grain-dark {
+    position: relative;
+  }
+
+  .grain-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(var(--color-hairline) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade {
+    animation: fade-in 0.3s ease both;
+  }
+
+  .sidebar-desktop {
+    display: flex;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .mobile-topbar {
+    display: none;
+  }
+
+  .page-pad {
+    padding: 40px 40px 0;
+  }
+
+  .hero-pad {
+    padding: 48px 40px 40px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar-desktop {
+      display: none !important;
+    }
+
+    .bottom-nav {
+      display: flex !important;
+    }
+
+    .mobile-topbar {
+      display: flex !important;
+    }
+
+    .page-pad {
+      padding: 24px 16px 0;
+    }
+
+    .hero-pad {
+      padding: 28px 16px 24px;
+    }
+
+    .steps-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hide-mobile {
+      display: none !important;
+    }
+
+    .intake-hero {
+      padding: 16px !important;
+    }
+
+    .chat-pad {
+      padding: 12px !important;
+    }
+
+    .footer-pad {
+      padding: 16px !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
