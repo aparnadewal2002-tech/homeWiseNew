@@ -81,7 +81,6 @@ export default function IntakePage() {
     const trimmedUrl = customPhotoUrl.trim()
 
     if (!trimmedUrl) {
-      setSubmitError('Please enter an image URL first.')
       return
     }
 
@@ -240,6 +239,12 @@ export default function IntakePage() {
                   <input
                     value={customPhotoUrl}
                     onChange={(e) => setCustomPhotoUrl(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        addCustomPhotoUrl()
+                      }
+                    }}
                     placeholder="https://example.com/photo.jpg"
                     className="h-10 flex-1 rounded-full border border-ink-200 bg-canvas-soft px-3.5 text-sm text-ink-900 outline-none focus:border-ink-400"
                   />

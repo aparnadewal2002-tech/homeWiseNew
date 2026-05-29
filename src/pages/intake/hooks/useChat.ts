@@ -1,37 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChatMessage } from '@/types'
 
-const DEFAULT_DESCRIPTION = 'My bathroom sink is leaking and I need someone this week.'
-
-const PHOTO_SHOTS = [
-  'Wide shot of the area around the bathroom sink',
-  'Close-up of the faucet base or connection point',
-  'Photo of any visible water damage or dripping',
-]
-
-export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
-  {
-    role: 'ai',
-    content: "What's happening at home?",
-    time: '10:28 AM',
-  },
-  {
-    role: 'user',
-    content: DEFAULT_DESCRIPTION,
-    time: '10:28 AM',
-  },
-  {
-    role: 'ai',
-    isTyping: true,
-    typingLabel: 'One sec, figuring out what I need to see...',
-  },
-  {
-    role: 'ai',
-    content:
-      'Got it. Before I scope this for contractors, I need a couple of photos to rule things out. Specifically these shots:',
-    photos: PHOTO_SHOTS,
-  },
-]
+export const INITIAL_CHAT_MESSAGES: ChatMessage[] = []
 
 type UseChatOptions = {
   onSubmit?: (description: string) => Promise<void>
@@ -66,11 +36,8 @@ export function useChat({ onSubmit }: UseChatOptions) {
     ])
     setInput('')
 
-    const description =
-      messages.find((m) => m.role === 'user')?.content?.toString() ?? DEFAULT_DESCRIPTION
-
-    await onSubmit(description)
-  }, [input, messages, onSubmit])
+    await onSubmit(text)
+  }, [input, onSubmit])
 
   return {
     messages,
