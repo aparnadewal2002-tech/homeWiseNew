@@ -40,7 +40,6 @@ export function normalizeProfile(raw: Partial<HomeProfile> | null | undefined): 
     homeType,
     yearBuilt,
     streetAddress: typeof raw.streetAddress === 'string' ? raw.streetAddress : '',
-    city: typeof raw.city === 'string' ? raw.city : '',
     zipCode: typeof raw.zipCode === 'string' ? raw.zipCode : '',
     outdoorFeatures: Array.isArray(raw.outdoorFeatures) ? raw.outdoorFeatures : [],
     majorSystems: Array.isArray(raw.majorSystems) ? raw.majorSystems : [],
@@ -114,12 +113,11 @@ export async function updateProfile(
 
 export function profileToHomeLabel(profile: HomeProfile) {
   const street = profile.streetAddress?.trim() ?? ''
-  const city = profile.city?.trim() ?? ''
   const homeTypeLabel =
     profile.homeType.charAt(0).toUpperCase() + profile.homeType.slice(1)
 
   return {
     name: street || `${homeTypeLabel} home`,
-    city: city && profile.zipCode ? `${city}, ${profile.zipCode}` : profile.zipCode || city,
+    city: profile.zipCode?.trim() ?? '',
   }
 }

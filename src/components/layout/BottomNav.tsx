@@ -32,9 +32,9 @@ export default function BottomNav() {
               key={item.path}
               type="button"
               onClick={() => navigate(item.path)}
-              className="-mt-4 flex size-[52px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-ink-900 shadow-[0_4px_16px_rgba(26,26,23,0.25)]"
+              className="-mt-4 flex size-[52px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-ink-900"
             >
-              <Icon name={item.icon} size={18} color="#FAF8F3" stroke={2} />
+              <Icon name={item.icon} size={18} color="var(--color-canvas-soft)" stroke={2} />
             </button>
           )
         }
@@ -56,8 +56,9 @@ export default function BottomNav() {
                   name={item.icon}
                   size={20}
                   color={isActive ? 'var(--color-ink-900)' : 'var(--color-ink-400)'}
+                  stroke={1.8}
                 />
-                <span className={cn('text-[10px]', isActive ? 'font-semibold' : 'font-normal')}>
+                <span className={cn('body-md text-[10px]', isActive ? 'font-medium' : 'font-normal')}>
                   {item.label}
                 </span>
               </>

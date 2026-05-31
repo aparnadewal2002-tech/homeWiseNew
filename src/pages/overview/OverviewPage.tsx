@@ -70,18 +70,9 @@ export default function OverviewPage() {
         }}
       >
         <div className="relative z-1 max-w-[700px]">
-          <div className="mb-4 flex items-center gap-2">
-            <Icon name="sparkles" size={12} color="var(--color-sage-600)" stroke={2.2} />
-            <span className="text-[11px] font-medium tracking-[0.18em] text-sage-600 uppercase">
-              Welcome to Homewise · Ready when you are
-            </span>
-          </div>
-          <h1 className="mb-1 text-[clamp(28px,6vw,44px)] leading-[1.04] font-medium tracking-[-0.04em]">
-            Your AI is ready.
-          </h1>
-          <h2 className="mb-7 text-[clamp(28px,6vw,44px)] leading-[1.04] font-medium tracking-[-0.04em] text-ink-500">
-            Tell it what happened.
-          </h2>
+          <Eyebrow className="mb-4">Welcome to Homewise · Ready when you are</Eyebrow>
+          <h1 className="hero-m mb-1">Your AI is ready.</h1>
+          <p className="hero-m mb-7 text-ink-500">Tell it what happened.</p>
           <Button
             variant="primary"
             size="lg"
@@ -89,61 +80,40 @@ export default function OverviewPage() {
             onClick={() => navigate(ROUTES.INTAKE)}
           >
             Start your first task
-            <Icon name="arrowRight" size={15} color="#FAF8F3" />
+            <Icon name="arrowRight" size={15} color="var(--color-canvas-soft)" stroke={1.8} />
           </Button>
         </div>
       </section>
 
       <section className="page-pad mx-auto max-w-[1100px]">
-        <Eyebrow className="mb-4">How it works</Eyebrow>
-        <h2 className="mb-6 text-[clamp(20px,4vw,26px)] leading-[1.1] font-medium tracking-[-0.04em]">
-          Four steps from problem to a contractor you trust.
-        </h2>
-        <div className="steps-grid mb-12">
-          {steps.map((step) => (
-            <Card key={step.n} className="p-5">
-              <div className="mb-3 flex items-start justify-between">
-                <div className="flex size-8 items-center justify-center rounded-[10px] bg-canvas-deep">
-                  <Icon name={step.icon} size={15} color="var(--color-ink-600)" />
-                </div>
-                <span className="text-[13px] font-medium text-ink-300">{step.n}</span>
-              </div>
-              <div className="mb-1.5 text-sm leading-[1.3] font-medium">{step.title}</div>
-              <p className="text-[12.5px] leading-normal text-ink-500">{step.desc}</p>
-            </Card>
-          ))}
-        </div>
-
         <Eyebrow className="mb-2">Your home&apos;s watchlist</Eyebrow>
-        <p className="mb-5 text-sm leading-[1.55] text-ink-500">
+        <p className="body-md mb-5 text-ink-500">
           Homewise tracks these, pings you before seasonal windows, and lines up vetted pros
           when you&apos;re ready.
         </p>
-        <ul className="mb-12 flex flex-col">
-          {watchlist.map((item, i) => (
-            <li
+
+        <div className="mb-12 flex flex-col gap-3">
+          {watchlist.map((item) => (
+            <div
               key={item.title}
-              className={[
-                'flex items-start gap-3.5 py-4',
-                i < watchlist.length - 1 ? 'border-b border-ink-100' : '',
-              ].join(' ')}
+              className="hairline flex items-start gap-3.5 rounded-[12px] card-white p-4"
             >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-ink-100 bg-white text-base">
+              <div className="hairline flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-canvas text-base">
                 {item.icon}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="mb-0.5 flex items-start justify-between gap-2">
-                  <div className="text-sm font-medium">{item.title}</div>
-                  <span className="hide-mobile shrink-0 text-[11.5px] text-ink-400">
+                  <div className="title-md">{item.title}</div>
+                  <span className="hairline shrink-0 rounded-full border-ink-200 card-white px-2.5 py-1 text-[11px] text-ink-400">
                     {item.tag}
                   </span>
                 </div>
-                <div className="mb-0.5 text-xs font-medium text-info">{item.freq}</div>
-                <p className="text-[12.5px] leading-normal text-ink-500">{item.desc}</p>
+                <div className="body-md mb-0.5 text-xs font-medium text-info">{item.freq}</div>
+                <p className="body-md text-[12.5px] text-ink-500">{item.desc}</p>
               </div>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
       <PageFooter />

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useAuth } from '@clerk/clerk-react'
 import Icon from '@/components/common/Icon'
+import Button from '@/components/ui/Button'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
 import { useAppContext } from '@/contexts/AppContext'
@@ -19,9 +20,9 @@ const HOME_TYPE_OPTIONS: { label: string; value: HomeType }[] = [
 
 const YEAR_BUILT_OPTIONS: { label: string; value: YearBuilt }[] = [
   { label: 'Pre-1950', value: 'pre-1950' },
-  { label: '1950–1980', value: '1950-1980' },
-  { label: '1980–2000', value: '1980-2000' },
-  { label: '2000–2020', value: '2000-2020' },
+  { label: '1950-1980', value: '1950-1980' },
+  { label: '1980-2000', value: '1980-2000' },
+  { label: '2000-2020', value: '2000-2020' },
   { label: 'After 2020', value: 'post-2020' },
   { label: 'Not sure', value: 'unknown' },
 ]
@@ -42,6 +43,9 @@ const SYSTEM_OPTIONS = [
   { label: 'Septic', value: 'septic', icon: '🔧' },
 ]
 
+const inputClassName =
+  'hairline h-11 rounded-[var(--radius-chip)] card-white px-3 body-md text-ink-900 outline-none focus:border-ink-400'
+
 export default function OnboardingPage() {
   const navigate = useNavigate()
   const { getToken } = useAuth()
@@ -49,7 +53,6 @@ export default function OnboardingPage() {
   const [homeType, setHomeType] = useState<HomeType>('house')
   const [yearBuilt, setYearBuilt] = useState<YearBuilt>('unknown')
   const [streetAddress, setStreetAddress] = useState('')
-  const [city, setCity] = useState('')
   const [zipCode, setZipCode] = useState('')
   const [outdoorFeatures, setOutdoorFeatures] = useState<string[]>([])
   const [majorSystems, setMajorSystems] = useState<string[]>([])
@@ -62,16 +65,10 @@ export default function OnboardingPage() {
 
   const handleContinue = async () => {
     const trimmedStreet = streetAddress.trim()
-    const trimmedCity = city.trim()
     const trimmedZip = zipCode.trim()
 
     if (!trimmedStreet) {
       setErrorMessage('Please enter your street address.')
-      return
-    }
-
-    if (!trimmedCity) {
-      setErrorMessage('Please enter your city.')
       return
     }
 
@@ -90,7 +87,6 @@ export default function OnboardingPage() {
           homeType,
           yearBuilt,
           streetAddress: trimmedStreet,
-          city: trimmedCity,
           zipCode: trimmedZip,
           outdoorFeatures,
           majorSystems,
@@ -114,20 +110,20 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen bg-canvas">
       <div className="mx-auto max-w-[680px] px-5 pt-3.5">
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
+          className="mb-9 h-[34px] gap-1.5 rounded-[var(--radius-chip)] px-3 text-[13px]"
           onClick={() => navigate(ROUTES.LOGIN)}
-          className="mb-9 flex h-[34px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-ink-100 bg-white px-3 text-[13px] font-medium text-ink-700"
         >
-          <Icon name="arrowLeft" size={13} color="var(--color-ink-700)" />
+          <Icon name="arrowLeft" size={13} color="var(--color-ink-700)" stroke={2} />
           Back
-        </button>
+        </Button>
 
         <Eyebrow className="mb-3">Quick setup · About a minute</Eyebrow>
-        <h1 className="mb-2 text-[clamp(24px,6vw,32px)] leading-[1.08] font-medium tracking-[-0.04em]">
-          Five questions, then we plan.
-        </h1>
-        <p className="mb-8 text-sm leading-[1.55] text-ink-500">
+        <h1 className="hero-m mb-2">Five questions, then we plan.</h1>
+        <p className="body-md mb-8 text-ink-500">
           Each is skippable. Your answers build the watchlist on your home page.
         </p>
 
@@ -138,6 +134,7 @@ export default function OnboardingPage() {
           selected={homeType}
           onSelect={(value) => setHomeType(value as HomeType)}
         />
+
         <ChipGroup
           number={2}
           label="Year built"
@@ -147,39 +144,27 @@ export default function OnboardingPage() {
         />
 
         <section className="mb-7">
-          <header className="mb-2.5 flex items-center gap-2.5">
-            <span className="text-[13px] font-medium text-ink-500">03</span>
-            <span className="h-px w-4 bg-ink-300" />
-            <span className="text-sm font-medium">Where you live</span>
-            <span className="text-xs text-ink-400">For matching local contractors</span>
-          </header>
-          <div className="space-y-2.5">
+          <Eyebrow className="mb-2.5">03 · Where you live</Eyebrow>
+          <p className="mb-2.5 text-xs text-ink-400">For matching local contractors</p>
+          <div className="flex gap-2.5">
             <input
               name="streetAddress"
               value={streetAddress}
               onChange={(e) => setStreetAddress(e.target.value)}
               placeholder="123 Maple St, Oakland, CA"
-              className="h-11 w-full rounded-[10px] border border-ink-200 bg-white px-3 text-sm text-ink-900 outline-none focus:border-ink-400"
+              className={`${inputClassName} flex-1`}
             />
-            <div className="grid grid-cols-2 gap-2.5">
-              <input
-                name="city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="City"
-                className="h-11 w-full rounded-[10px] border border-ink-200 bg-white px-3 text-sm text-ink-900 outline-none focus:border-ink-400"
-              />
-              <input
-                name="zipCode"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                inputMode="numeric"
-                maxLength={5}
-                placeholder="ZIP code"
-                className="h-11 w-full rounded-[10px] border border-ink-200 bg-white px-3 text-sm text-ink-900 outline-none focus:border-ink-400"
-              />
-            </div>
+            <input
+              name="zipCode"
+              value={zipCode}
+              onChange={(e) => setZipCode(e.target.value.replace(/\D/g, '').slice(0, 5))}
+              inputMode="numeric"
+              maxLength={5}
+              placeholder="94609"
+              className={`${inputClassName} w-[110px]`}
+            />
           </div>
+          <p className="mt-1.5 text-xs text-ink-400">Full address on the left, ZIP on the right.</p>
         </section>
 
         <ChipGroup
@@ -203,19 +188,21 @@ export default function OnboardingPage() {
         />
 
         {errorMessage ? (
-          <p className="mb-4 text-sm text-red-600">{errorMessage}</p>
+          <p className="body-md mb-4 text-ember-500">{errorMessage}</p>
         ) : null}
 
         <div className="pb-14">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="lg"
+            className="h-[52px] w-full gap-2 rounded-[14px]"
             onClick={handleContinue}
             disabled={isSubmitting}
-            className="grain-dark flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border-none bg-ink-900 text-sm font-medium text-canvas-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-opacity hover:opacity-85 disabled:opacity-50"
           >
             {isSubmitting ? 'Saving your home…' : 'Continue to your home'}
-            <Icon name="arrowRight" size={15} color="#FAF8F3" />
-          </button>
+            <Icon name="arrowRight" size={15} color="var(--color-canvas-soft)" stroke={1.8} />
+          </Button>
         </div>
       </div>
     </div>

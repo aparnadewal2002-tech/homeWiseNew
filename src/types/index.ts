@@ -33,6 +33,7 @@ export type IconName =
   | 'chevronDown'
   | 'chevronRight'
   | 'arrowLeft'
+  | 'logOut'
   | 'arrowRight'
   | 'bell'
   | 'settings'

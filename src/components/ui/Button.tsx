@@ -17,12 +17,12 @@ const sizeClasses: Record<ButtonSize, string> = {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'border border-ink-900 bg-ink-900 text-canvas-soft',
-  secondary: 'border border-ink-200 bg-white text-ink-900',
-  ghost: 'border-transparent bg-transparent text-ink-700',
-  sage: 'border border-trust bg-trust text-white',
-  outline: 'border border-ink-200 bg-transparent text-ink-900',
-  soft: 'border-transparent bg-ink-100/60 text-ink-900',
+  primary: 'hairline-strong border-ink-900 bg-ink-900 text-canvas-soft',
+  secondary: 'hairline bg-card-white text-ink-900',
+  ghost: 'border border-transparent bg-transparent text-ink-700',
+  sage: 'hairline border-trust bg-trust text-canvas-soft',
+  outline: 'hairline bg-transparent text-ink-900',
+  soft: 'border border-transparent bg-ink-100/60 text-ink-900',
 }
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -41,7 +41,7 @@ export default function Button({
     <button
       type="button"
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-2xl leading-none font-medium tracking-[-0.005em] whitespace-nowrap transition-[opacity,transform] duration-150 hover:opacity-[0.82] active:scale-[0.98]',
+        'inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-btn)] leading-none font-medium tracking-[-0.005em] whitespace-nowrap transition-[opacity,transform] duration-150 hover:opacity-[0.82] active:scale-[0.98]',
         sizeClasses[size],
         variantClasses[variant],
         className,

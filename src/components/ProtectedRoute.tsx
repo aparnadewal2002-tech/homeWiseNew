@@ -1,17 +1,12 @@
 import { useAuth } from '@clerk/clerk-react'
 import { Navigate } from 'react-router'
+import { AuthLoading } from '@/components/RequireProfile'
 import { ROUTES } from '@/constants/routes'
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isSignedIn, isLoaded } = useAuth()
 
-  if (!isLoaded) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-ink-500">
-        Loading…
-      </div>
-    )
-  }
+  if (!isLoaded) return <AuthLoading />
 
   if (!isSignedIn) return <Navigate to={ROUTES.LOGIN} replace />
 

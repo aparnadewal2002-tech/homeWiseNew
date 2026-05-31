@@ -28,12 +28,12 @@ export default function AppShellLayout() {
         <header className="mobile-topbar shrink-0 items-center justify-between border-b border-ink-100 bg-canvas-soft px-4 py-3">
           <div className="flex items-center gap-2">
             <div className="flex size-6 items-center justify-center rounded-[7px] bg-sage-600">
-              <Icon name="home" size={11} color="#fff" stroke={2} />
+              <Icon name="home" size={11} color="var(--color-canvas-soft)" stroke={2} />
             </div>
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">Homewise</span>
+            <span className="title-md tracking-[-0.02em]">Homewise</span>
           </div>
           <div className="relative">
-            <Icon name="bell" size={18} color="var(--color-ink-500)" />
+            <Icon name="bell" size={18} color="var(--color-ink-500)" stroke={1.8} />
             <span className="absolute -top-px -right-px size-1.5 rounded-full border-[1.5px] border-canvas-soft bg-ember-400" />
           </div>
         </header>

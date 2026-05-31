@@ -13,7 +13,6 @@ export type HomeProfile = {
   homeType: HomeType
   yearBuilt: YearBuilt
   streetAddress: string
-  city: string
   zipCode: string
   outdoorFeatures: string[]
   majorSystems: string[]
@@ -24,7 +23,6 @@ export type CreateProfilePayload = {
   homeType: HomeType
   yearBuilt: YearBuilt
   streetAddress: string
-  city: string
   zipCode: string
   outdoorFeatures: string[]
   majorSystems: string[]
@@ -32,4 +30,4 @@ export type CreateProfilePayload = {
 
 export type UpdateProfilePayload = Partial<CreateProfilePayload>
 
-export type ProfileStatus = 'idle' | 'loading' | 'ready' | 'missing'
+export type ProfileStatus = 'idle' | 'loading' | 'ready' | 'missing' | 'error'
