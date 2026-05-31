@@ -1,4 +1,4 @@
-type ChipOption = string | { label: string; icon?: string }
+type ChipOption = string | { label: string; value?: string; icon?: string }
 
 type ChipGroupProps = {
   label: string
@@ -43,7 +43,8 @@ export default function ChipGroup({
       </header>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
-          const val = typeof opt === 'string' ? opt : opt.label
+          const val = typeof opt === 'string' ? opt : (opt.value ?? opt.label)
+          const label = typeof opt === 'string' ? opt : opt.label
           const icon = typeof opt === 'string' ? undefined : opt.icon
           const isSelected = multi
             ? Array.isArray(selected) && selected.includes(val)
@@ -62,7 +63,7 @@ export default function ChipGroup({
               ].join(' ')}
             >
               {icon && <span className="text-xs">{icon}</span>}
-              {val}
+              {label}
             </button>
           )
         })}

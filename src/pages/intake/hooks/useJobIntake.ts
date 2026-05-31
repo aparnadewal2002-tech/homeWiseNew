@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { buildApiUrl } from '@/lib/apiClient'
 
 type JobDiagnosis = {
   issue?: string
@@ -22,11 +23,9 @@ type JobStatusResponse = {
   message?: string
 }
 
-const RAW_BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001'
-const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '')
-const API = `${BASE_URL}/api/jobs`
+const API = buildApiUrl('/api/jobs')
 const getStatusUrl = (jobId: string) =>
-  `${BASE_URL}/api/jobs/?lastJobId=${encodeURIComponent(jobId)}`
+  buildApiUrl(`/api/jobs/?lastJobId=${encodeURIComponent(jobId)}`)
 const AUTH_TOKEN_KEY = 'authToken'
 
 const parseJsonResponse = async <T>(response: Response): Promise<T | null> => {

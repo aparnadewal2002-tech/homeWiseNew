@@ -2,17 +2,18 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useAuth, useSignIn } from '@clerk/clerk-react'
 import Icon from '@/components/common/Icon'
+import { AuthLoading } from '@/components/RequireProfile'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
-
-const ONBOARDING_COMPLETE_KEY = 'homewise_onboarding_complete'
+import { useAppContext } from '@/contexts/AppContext'
 
 type AuthStep = 'social' | 'email' | 'verify'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { isLoaded, signIn, setActive } = useSignIn()
-  const { isSignedIn } = useAuth()
+  const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
+  const { isLoaded: isSignInLoaded, signIn, setActive } = useSignIn()
+  const { profile, profileStatus } = useAppContext()
 
   const [step, setStep] = useState<AuthStep>('social')
   const [email, setEmail] = useState('')
@@ -21,18 +22,20 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const shouldShowOnboarding = () => {
-    if (typeof window === 'undefined') {
-      return true
-    }
-
-    return localStorage.getItem(ONBOARDING_COMPLETE_KEY) !== 'true'
+  if (!isAuthLoaded) {
+    return <AuthLoading />
   }
 
-  const redirectPath = shouldShowOnboarding() ? ROUTES.ONBOARDING : ROUTES.OVERVIEW
-
   if (isSignedIn) {
-    return <Navigate to={redirectPath} replace />
+    if (profileStatus === 'loading') {
+      return <AuthLoading message="Loading your home profile…" />
+    }
+
+    if (profileStatus === 'ready' && profile) {
+      return <Navigate to={ROUTES.OVERVIEW} replace />
+    }
+
+    return <Navigate to={ROUTES.ONBOARDING} replace />
   }
 
   const getErrorMessage = (error: unknown) => {
@@ -50,7 +53,7 @@ export default function LoginPage() {
   }
 
   const handleGoogle = async () => {
-    if (!isLoaded || !signIn) return
+    if (!isSignInLoaded || !signIn) return
 
     try {
       await signIn.authenticateWithRedirect({
@@ -68,7 +71,7 @@ export default function LoginPage() {
   }
 
   const handleApple = async () => {
-    if (!isLoaded || !signIn) return
+    if (!isSignInLoaded || !signIn) return
 
     try {
       await signIn.authenticateWithRedirect({
@@ -95,7 +98,7 @@ export default function LoginPage() {
   const handleEmailSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!isLoaded || !signIn) {
+    if (!isSignInLoaded || !signIn) {
       return
     }
 
@@ -142,7 +145,7 @@ export default function LoginPage() {
   const handleVerifySubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!isLoaded || !signIn) {
+    if (!isSignInLoaded || !signIn) {
       return
     }
 
@@ -168,7 +171,7 @@ export default function LoginPage() {
           session: result.createdSessionId,
         })
 
-        navigate(redirectPath)
+        navigate(ROUTES.OVERVIEW)
         return
       }
 
@@ -217,7 +220,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleGoogle}
-                  disabled={!isLoaded}
+                  disabled={!isSignInLoaded}
                   className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] border border-ink-200 bg-white text-sm font-medium text-ink-900 transition-colors hover:border-ink-300 disabled:opacity-50"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" className="shrink-0">
@@ -232,7 +235,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleApple}
-                  disabled={!isLoaded}
+                  disabled={!isSignInLoaded}
                   className="grain-dark flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] border-none bg-ink-900 text-sm font-medium text-canvas-soft shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-opacity hover:opacity-85 disabled:opacity-50"
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="#FAF8F3">
@@ -268,7 +271,7 @@ export default function LoginPage() {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    disabled={!isLoaded || isSubmitting}
+                    disabled={!isSignInLoaded || isSubmitting}
                     className="h-12 rounded-[14px] border border-ink-200 bg-white px-4 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-sage-500"
                   />
                 </label>
@@ -276,7 +279,7 @@ export default function LoginPage() {
                 <div className="flex flex-col gap-2">
                   <button
                     type="submit"
-                    disabled={!isLoaded || isSubmitting}
+                    disabled={!isSignInLoaded || isSubmitting}
                     className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-sage-600 text-sm font-medium text-white transition-colors hover:bg-sage-700 disabled:opacity-50"
                   >
                     <Icon name="mail" size={15} color="#fff" />
@@ -311,7 +314,7 @@ export default function LoginPage() {
                     placeholder="Enter 6-digit code"
                     value={code}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                    disabled={!isLoaded || isSubmitting}
+                    disabled={!isSignInLoaded || isSubmitting}
                     className="h-12 rounded-[14px] border border-ink-200 bg-white px-4 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-sage-500"
                   />
                 </label>
@@ -319,7 +322,7 @@ export default function LoginPage() {
                 <div className="flex flex-col gap-2">
                   <button
                     type="submit"
-                    disabled={!isLoaded || isSubmitting}
+                    disabled={!isSignInLoaded || isSubmitting}
                     className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-[14px] bg-sage-600 text-sm font-medium text-white transition-colors hover:bg-sage-700 disabled:opacity-50"
                   >
                     {isSubmitting ? 'Verifying…' : 'Verify and continue'}

@@ -8,7 +8,8 @@ import NotFoundPage from '@/pages/not-found/NotFoundPage'
 import OnboardingPage from '@/pages/onboarding/OnboardingPage'
 import OverviewPage from '@/pages/overview/OverviewPage'
 import SchedulePage from '@/pages/schedule/SchedulePage'
-import ProtectedRoute from '@/components/ProtectedRoute'  // ✅ add karo
+import ProtectedRoute from '@/components/ProtectedRoute'
+import RequireProfile from '@/components/RequireProfile'
 import { AuthenticateWithRedirectCallback } from '@clerk/clerk-react'
 import HealthCheck from '@/pages/HealthCheck'
 
@@ -18,7 +19,14 @@ export const router = createBrowserRouter([
 
   // ✅ Public routes
   { path: ROUTES.LOGIN, element: <LoginPage /> },
-  { path: ROUTES.ONBOARDING, element: <OnboardingPage /> },
+  {
+    path: ROUTES.ONBOARDING,
+    element: (
+      <ProtectedRoute>
+        <OnboardingPage />
+      </ProtectedRoute>
+    ),
+  },
 
   // ✅ SSO callback route — zaroor add karo
   {
@@ -30,7 +38,9 @@ export const router = createBrowserRouter([
   {
     element: (
       <ProtectedRoute>
-        <AppShellLayout />
+        <RequireProfile>
+          <AppShellLayout />
+        </RequireProfile>
       </ProtectedRoute>
     ),
     children: [

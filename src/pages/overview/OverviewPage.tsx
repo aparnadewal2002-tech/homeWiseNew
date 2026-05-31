@@ -6,8 +6,6 @@ import Card from '@/components/ui/Card'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
 import type { IconName } from '@/types'
-import { useAuth } from '@clerk/clerk-react'
-import { useEffect } from 'react'
 
 const watchlist = [
   {
@@ -62,38 +60,6 @@ const steps: { n: string; icon: IconName; title: string; desc: string }[] = [
 
 export default function OverviewPage() {
   const navigate = useNavigate()
-
-  const { isSignedIn, getToken } = useAuth()
-
-  useEffect(() => {
-    const saveToken = async () => {
-      if (!isSignedIn) return
-      try {
-        // Try the named JWT template first
-        const token = await getToken({ template: "homewise-backend" })
-        console.log("TOKEN (template) =>", token)
-        if (token) {
-          localStorage.setItem("authToken", token)
-          return
-        }
-      } catch (e) {
-        // Expected when the JWT template does not exist (404 from Clerk)
-        console.warn("getToken(template) failed:", e)
-      }
-
-      // Fallback: request the default session token
-      try {
-        const fallback = await getToken()
-        console.log("TOKEN (fallback) =>", fallback)
-        localStorage.setItem("authToken", fallback ?? "")
-      } catch (e) {
-        console.error("getToken() failed:", e)
-        localStorage.setItem("authToken", "")
-      }
-    }
-
-    saveToken()
-  }, [isSignedIn])
 
   return (
     <div className="flex-1 overflow-y-auto pb-20">
