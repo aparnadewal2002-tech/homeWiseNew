@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { NavLink } from 'react-router'
 import Icon from '@/components/common/Icon'
 import { useClerk } from '@clerk/clerk-react'
 import Button from '@/components/ui/Button'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
+import { useStartNewIntakeChat } from '@/hooks/useStartNewIntakeChat'
 import { cn } from '@/lib/cn'
 import type { Home, User } from '@/types'
 
@@ -27,7 +28,7 @@ export default function Sidebar({
   showHomeMenu,
   onHomeMenuChange,
 }: SidebarProps) {
-  const navigate = useNavigate()
+  const startNewIntakeChat = useStartNewIntakeChat()
   const clerk = useClerk()
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
 
@@ -116,7 +117,7 @@ export default function Sidebar({
           variant="primary"
           size="sm"
           className="h-9 w-full gap-1.5 rounded-[var(--radius-chip)] text-[13px]"
-          onClick={() => navigate(ROUTES.INTAKE)}
+          onClick={startNewIntakeChat}
         >
           <Icon name="sparkles" size={13} color="var(--color-canvas-soft)" stroke={2} />
           New AI task

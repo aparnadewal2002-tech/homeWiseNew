@@ -1,143 +1,80 @@
-import { useState } from 'react'
-import { buildApiUrl } from '@/lib/apiClient'
+import { useCallback, useState } from 'react'
+import { resolveAuthToken } from '@/lib/authToken'
+import { createJob, fetchJobStatus } from '@/lib/jobsApi'
+import type { JobStatusResponse } from '@/types/job'
 
-type JobDiagnosis = {
-  issue?: string
-  severity?: string
-  scopeOfWork?: string
-  estimatedCost?: {
-    min?: number
-    max?: number
-  }
-  confidence?: number
-}
+type GetTokenFn = (options?: { template?: string }) => Promise<string | null>
 
-type JobStatusResponse = {
-  jobId?: string
-  userId?: string
-  description?: string
-  photoUrls?: string[]
-  status?: string
-  diagnosis?: JobDiagnosis
-  createdAt?: string
-  message?: string
-}
+const POLL_INTERVAL_MS = 3000
+const MAX_POLL_ATTEMPTS = 12
 
-const API = buildApiUrl('/api/jobs')
-const getStatusUrl = (jobId: string) =>
-  buildApiUrl(`/api/jobs/?lastJobId=${encodeURIComponent(jobId)}`)
-const AUTH_TOKEN_KEY = 'authToken'
-
-const parseJsonResponse = async <T>(response: Response): Promise<T | null> => {
-  const text = await response.text()
-
-  if (!text) {
-    return null
-  }
-
-  try {
-    return JSON.parse(text) as T
-  } catch {
-    throw new Error(
-      `Invalid JSON response (${response.status} ${response.statusText}).`,
-    )
-  }
-}
-
-export function useJobIntake() {
+export function useJobIntake(getToken?: GetTokenFn) {
   const [loading, setLoading] = useState(false)
   const [job, setJob] = useState<JobStatusResponse | null>(null)
 
-  const createJob = async (
-    description: string,
-    photoUrls: string[],
-    token?: string,
-  ) => {
-    const authToken = token ?? localStorage.getItem(AUTH_TOKEN_KEY) ?? ''
+  const createJobWithPolling = useCallback(
+    async (description: string, photoUrls: string[], token?: string) => {
+      const authToken = token ?? (getToken ? await resolveAuthToken(getToken) : '')
 
-    if (!authToken) {
-      throw new Error('Missing auth token. Please sign in again.')
-    }
+      if (!authToken) {
+        throw new Error('Missing auth token. Please sign in again.')
+      }
 
-    try {
       setLoading(true)
       setJob(null)
 
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${authToken}`,
-      }
-
-      const createRes = await fetch(API, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          description,
-          photoUrls,
-        }),
-      })
-
-      const created = await parseJsonResponse<JobStatusResponse>(createRes)
-
-      if (!createRes.ok) {
-        throw new Error(created?.message ?? `Failed to create job (${createRes.status}).`)
-      }
-
-      if (!created) {
-        throw new Error('Missing response body from create job request.')
-      }
-
-      const jobId = created.jobId
-
-      if (!jobId) {
-        throw new Error('Job ID missing from create response.')
-      }
-
-      let completed = false
-      let attempts = 0
-      let result: JobStatusResponse | null = null
-
-      while (!completed && attempts < 12) {
-        attempts += 1
-
-        await new Promise((resolve) => setTimeout(resolve, 3000))
-
-        const statusRes = await fetch(getStatusUrl(jobId), {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
+      try {
+        const created = await createJob(
+          {
+            description,
+            photoUrls,
           },
-        })
+          authToken,
+        )
 
-        result = await parseJsonResponse<JobStatusResponse>(statusRes)
+        const resolvedJobId = created.jobId?.trim()
 
-        if (!statusRes.ok) {
-          throw new Error(result?.message ?? `Failed to fetch job status (${statusRes.status}).`)
+        if (!resolvedJobId) {
+          throw new Error('Job ID missing from create response.')
         }
 
-        if (!result) {
-          throw new Error('Missing response body from job status request.')
+        let completed = false
+        let attempts = 0
+        let result: JobStatusResponse | null = created
+
+        while (!completed && attempts < MAX_POLL_ATTEMPTS) {
+          attempts += 1
+          await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS))
+
+          result = await fetchJobStatus(resolvedJobId, authToken)
+          setJob(result)
+
+          if (result.status === 'scope_pending_approval') {
+            completed = true
+          }
         }
 
-        setJob(result)
-
-        if (result?.status === 'scope_pending_approval') {
-          completed = true
+        if (!completed || !result) {
+          throw new Error('Job is still processing. Please try again shortly.')
         }
+
+        return result
+      } finally {
+        setLoading(false)
       }
+    },
+    [getToken],
+  )
 
-      if (!completed || !result) {
-        throw new Error('Job is still processing. Please try again shortly.')
-      }
-
-      return result
-    } finally {
-      setLoading(false)
-    }
-  }
+  const resetJob = useCallback(() => {
+    setJob(null)
+    setLoading(false)
+  }, [])
 
   return {
     loading,
     job,
-    createJob,
+    createJob: createJobWithPolling,
+    resetJob,
   }
 }

@@ -6,6 +6,7 @@ type MessageInputProps = {
   input: string
   setInput: (value: string) => void
   onSend: () => void
+  onAttach?: () => void
   placeholder?: string
   disabled?: boolean
   buttonIcon?: 'arrowUp' | 'check'
@@ -16,6 +17,7 @@ export default function MessageInput({
   input,
   setInput,
   onSend,
+  onAttach,
   placeholder = 'Reply to Homewise...',
   disabled = false,
   buttonIcon = 'arrowUp',
@@ -33,10 +35,12 @@ export default function MessageInput({
     >
       <button
         type="button"
-        className="cursor-pointer rounded-lg p-1.5 text-ink-400 transition-colors hover:text-ink-600"
+        onClick={onAttach}
+        disabled={disabled || !onAttach}
+        className="cursor-pointer rounded-lg p-1.5 text-ink-400 transition-colors hover:text-ink-600 disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="Attach file"
       >
-        <Icon name="paperclip" size={18} color="var(--color-ink-400)" />
+        <Icon name="paperclip" size={18} color="var(--color-ink-400)" stroke={1.8} />
       </button>
 
       <div className="relative min-w-0 flex-1">

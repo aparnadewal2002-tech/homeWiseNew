@@ -8,9 +8,19 @@ type AIMessageProps = {
   msg: ChatMessage
   showPhotoUpload: boolean
   onUpload: () => void
+  isUploading?: boolean
+  uploadProgress?: number
+  uploadError?: string | null
 }
 
-export default function AIMessage({ msg, showPhotoUpload, onUpload }: AIMessageProps) {
+export default function AIMessage({
+  msg,
+  showPhotoUpload,
+  onUpload,
+  isUploading,
+  uploadProgress,
+  uploadError,
+}: AIMessageProps) {
   return (
     <div
       className={cn(
@@ -56,6 +66,9 @@ export default function AIMessage({ msg, showPhotoUpload, onUpload }: AIMessageP
               photoUploaded={msg.photoUploaded}
               showPhotoUpload={showPhotoUpload}
               onUpload={onUpload}
+              isUploading={isUploading}
+              uploadProgress={uploadProgress}
+              uploadError={uploadError}
               time={msg.time}
             />
           )}

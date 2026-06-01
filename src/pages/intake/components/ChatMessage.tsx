@@ -6,12 +6,18 @@ type ChatMessageProps = {
   msg: ChatMessageType
   showPhotoUpload: boolean
   onUpload: () => void
+  isUploading?: boolean
+  uploadProgress?: number
+  uploadError?: string | null
 }
 
 export default function ChatMessage({
   msg,
   showPhotoUpload,
   onUpload,
+  isUploading,
+  uploadProgress,
+  uploadError,
 }: ChatMessageProps) {
   const { user } = useAppContext()
 
@@ -34,6 +40,13 @@ export default function ChatMessage({
   }
 
   return (
-    <AIMessage msg={msg} showPhotoUpload={showPhotoUpload} onUpload={onUpload} />
+    <AIMessage
+      msg={msg}
+      showPhotoUpload={showPhotoUpload}
+      onUpload={onUpload}
+      isUploading={isUploading}
+      uploadProgress={uploadProgress}
+      uploadError={uploadError}
+    />
   )
 }

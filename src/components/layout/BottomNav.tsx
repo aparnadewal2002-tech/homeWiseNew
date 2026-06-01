@@ -1,6 +1,7 @@
-import { NavLink, useNavigate } from 'react-router'
+import { NavLink } from 'react-router'
 import Icon from '@/components/common/Icon'
 import { ROUTES } from '@/constants/routes'
+import { useStartNewIntakeChat } from '@/hooks/useStartNewIntakeChat'
 import { cn } from '@/lib/cn'
 import type { IconName } from '@/types'
 
@@ -19,7 +20,7 @@ const items: NavItem[] = [
 ]
 
 export default function BottomNav() {
-  const navigate = useNavigate()
+  const startNewIntakeChat = useStartNewIntakeChat()
 
   return (
     <nav
@@ -31,7 +32,7 @@ export default function BottomNav() {
             <button
               key={item.path}
               type="button"
-              onClick={() => navigate(item.path)}
+              onClick={startNewIntakeChat}
               className="-mt-4 flex size-[52px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-ink-900"
             >
               <Icon name={item.icon} size={18} color="var(--color-canvas-soft)" stroke={2} />

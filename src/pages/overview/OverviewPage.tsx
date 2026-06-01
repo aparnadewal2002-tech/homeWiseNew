@@ -2,10 +2,8 @@ import { useNavigate } from 'react-router'
 import Icon from '@/components/common/Icon'
 import PageFooter from '@/components/layout/PageFooter'
 import Button from '@/components/ui/Button'
-import Card from '@/components/ui/Card'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
-import type { IconName } from '@/types'
 
 const watchlist = [
   {
@@ -28,33 +26,6 @@ const watchlist = [
     freq: 'Every fall',
     desc: 'Mature trees near the house need clearance before winter storms.',
     tag: 'From Mature trees',
-  },
-]
-
-const steps: { n: string; icon: IconName; title: string; desc: string }[] = [
-  {
-    n: '01',
-    icon: 'messages',
-    title: 'Describe what happened',
-    desc: 'Talk to Homewise like a friend. Drop a photo. The AI asks the same clarifying questions a senior contractor would.',
-  },
-  {
-    n: '02',
-    icon: 'fileText',
-    title: 'Get a contractor-ready scope',
-    desc: 'AI generates an itemized scope of work: labor, materials, exclusions, unit pricing for anything uncertain.',
-  },
-  {
-    n: '03',
-    icon: 'users',
-    title: 'Compare 3 verified contractors',
-    desc: 'Side-by-side: rating, license, insurance, recent similar work. Why each was picked, in plain English.',
-  },
-  {
-    n: '04',
-    icon: 'trendingUp',
-    title: 'See quotes apples-to-apples',
-    desc: 'Same scope, every contractor. AI flags scope deviations and outlier pricing so you decide with confidence.',
   },
 ]
 

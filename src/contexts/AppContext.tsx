@@ -23,6 +23,9 @@ type AppContextValue = {
   refreshProfile: () => Promise<void>
   hasTask: boolean
   setHasTask: (value: boolean) => void
+  /** Increments when user starts a new intake chat (sidebar / new task). */
+  intakeSessionKey: number
+  startNewIntakeChat: () => void
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -65,6 +68,7 @@ async function loadProfileForUser(
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [hasTask, setHasTaskState] = useState(false)
+  const [intakeSessionKey, setIntakeSessionKey] = useState(0)
   const [profile, setProfileState] = useState<HomeProfile | null>(null)
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>('idle')
   const [profileError, setProfileError] = useState<string | null>(null)
@@ -73,6 +77,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setHasTask = useCallback((value: boolean) => {
     setHasTaskState(value)
+  }, [])
+
+  const startNewIntakeChat = useCallback(() => {
+    setIntakeSessionKey((current) => current + 1)
+    setHasTaskState(false)
   }, [])
 
   const setProfile = useCallback((nextProfile: HomeProfile) => {
@@ -177,16 +186,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       hasTask,
       setHasTask,
+      intakeSessionKey,
+      startNewIntakeChat,
     }),
     [
       hasTask,
       home,
+      intakeSessionKey,
       profile,
       profileError,
       profileStatus,
       refreshProfile,
       setHasTask,
       setProfile,
+      startNewIntakeChat,
       user,
     ],
   )
