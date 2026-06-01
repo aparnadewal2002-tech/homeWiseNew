@@ -8,15 +8,13 @@ type ChipGroupProps = {
   note?: string
   number: number
   options: ChipOption[]
-  selected: string | string[]
+  selected: string | string[] | null
   onSelect: (value: string | string[]) => void
   multi?: boolean
 }
 
-const pillToneClasses = {
-  selected: 'bg-ink-900 text-white border-ink-900',
-  unselected: 'hairline border-ink-200 card-white text-ink-900',
-} as const
+const pillBase =
+  'flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-all duration-[120ms]'
 
 export default function ChipGroup({
   label,
@@ -28,23 +26,23 @@ export default function ChipGroup({
   multi = false,
 }: ChipGroupProps) {
   const toggle = (val: string) => {
-    if (multi && Array.isArray(selected)) {
+    if (multi) {
+      const current = Array.isArray(selected) ? selected : []
       onSelect(
-        selected.includes(val)
-          ? selected.filter((v) => v !== val)
-          : [...selected, val],
+        current.includes(val) ? current.filter((v) => v !== val) : [...current, val],
       )
-    } else {
-      onSelect(val)
+      return
     }
+
+    onSelect(val)
   }
 
   return (
-    <section className="mb-7">
-      <Eyebrow className="mb-2.5">
+    <section className="mb-7 border-b border-ink-100 pb-7 last:mb-0 last:border-b-0 last:pb-0">
+      <Eyebrow className="mb-2">
         {String(number).padStart(2, '0')} · {label}
       </Eyebrow>
-      {note ? <p className="mb-2.5 text-xs text-ink-400">{note}</p> : null}
+      {note ? <p className="mb-2.5 text-[12px] font-normal text-ink-500">{note}</p> : null}
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
           const val = typeof opt === 'string' ? opt : (opt.value ?? opt.label)
@@ -60,11 +58,13 @@ export default function ChipGroup({
               type="button"
               onClick={() => toggle(val)}
               className={cn(
-                'flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium transition-all duration-[120ms]',
-                isSelected ? pillToneClasses.selected : pillToneClasses.unselected,
+                pillBase,
+                isSelected
+                  ? 'border-ink-900 bg-ink-900 text-canvas-soft'
+                  : 'hairline border-ink-200 bg-card-white text-ink-900 hover:border-ink-300',
               )}
             >
-              {icon && <span className="text-xs">{icon}</span>}
+              {icon ? <span className="text-[14px] leading-none">{icon}</span> : null}
               {optionLabel}
             </button>
           )

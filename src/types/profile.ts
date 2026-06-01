@@ -1,11 +1,11 @@
-export type HomeType = 'house' | 'apartment' | 'townhouse' | 'condo'
+export type HomeType = 'house' | 'townhouse' | 'condo' | 'apartment' | 'other'
 
+/** Matches backend `year_built_range` enum values */
 export type YearBuilt =
-  | 'pre-1950'
-  | '1950-1980'
-  | '1980-2000'
-  | '2000-2020'
-  | 'post-2020'
+  | 'pre_1980'
+  | '1980_to_2000'
+  | '2000_to_2015'
+  | 'post_2015'
   | 'unknown'
 
 export type HomeProfile = {

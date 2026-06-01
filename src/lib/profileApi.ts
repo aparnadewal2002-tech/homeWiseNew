@@ -7,17 +7,58 @@ import type {
   YearBuilt,
 } from '@/types/profile'
 
-const HOME_TYPES: HomeType[] = ['house', 'apartment', 'townhouse', 'condo']
+const HOME_TYPES: HomeType[] = ['house', 'townhouse', 'condo', 'apartment', 'other']
 const YEAR_BUILT_VALUES: YearBuilt[] = [
-  'pre-1950',
-  '1950-1980',
-  '1980-2000',
-  '2000-2020',
-  'post-2020',
+  'pre_1980',
+  '1980_to_2000',
+  '2000_to_2015',
+  'post_2015',
   'unknown',
 ]
 
-export function normalizeProfile(raw: Partial<HomeProfile> | null | undefined): HomeProfile | null {
+type ApiProfileRow = Partial<HomeProfile> & {
+  yearBuiltRange?: YearBuilt | null
+}
+
+function mapYearBuiltFromApi(raw: ApiProfileRow): YearBuilt {
+  if (raw.yearBuilt && YEAR_BUILT_VALUES.includes(raw.yearBuilt)) {
+    return raw.yearBuilt
+  }
+
+  if (raw.yearBuiltRange && YEAR_BUILT_VALUES.includes(raw.yearBuiltRange)) {
+    return raw.yearBuiltRange
+  }
+
+  return 'unknown'
+}
+
+function toApiProfileBody(payload: CreateProfilePayload | UpdateProfilePayload) {
+  const body: Record<string, unknown> = {}
+
+  if (payload.homeType !== undefined) {
+    body.homeType = payload.homeType
+  }
+
+  if (payload.yearBuilt !== undefined) {
+    body.yearBuiltRange = payload.yearBuilt
+  }
+
+  if (payload.zipCode !== undefined) {
+    body.zipCode = payload.zipCode
+  }
+
+  if (payload.outdoorFeatures !== undefined) {
+    body.outdoorFeatures = payload.outdoorFeatures
+  }
+
+  if (payload.majorSystems !== undefined) {
+    body.majorSystems = payload.majorSystems
+  }
+
+  return body
+}
+
+export function normalizeProfile(raw: ApiProfileRow | null | undefined): HomeProfile | null {
   if (!raw || typeof raw !== 'object') {
     return null
   }
@@ -31,14 +72,10 @@ export function normalizeProfile(raw: Partial<HomeProfile> | null | undefined): 
     ? (raw.homeType as HomeType)
     : 'house'
 
-  const yearBuilt = YEAR_BUILT_VALUES.includes(raw.yearBuilt as YearBuilt)
-    ? (raw.yearBuilt as YearBuilt)
-    : 'unknown'
-
   return {
     profileId,
     homeType,
-    yearBuilt,
+    yearBuilt: mapYearBuiltFromApi(raw),
     streetAddress: typeof raw.streetAddress === 'string' ? raw.streetAddress : '',
     zipCode: typeof raw.zipCode === 'string' ? raw.zipCode : '',
     outdoorFeatures: Array.isArray(raw.outdoorFeatures) ? raw.outdoorFeatures : [],
@@ -48,7 +85,7 @@ export function normalizeProfile(raw: Partial<HomeProfile> | null | undefined): 
 }
 
 export async function getProfile(token?: string): Promise<HomeProfile> {
-  const raw = await apiFetch<Partial<HomeProfile>>('/api/profile', { token })
+  const raw = await apiFetch<ApiProfileRow>('/api/profile', { token })
   const profile = normalizeProfile(raw)
 
   if (!profile) {
@@ -60,7 +97,7 @@ export async function getProfile(token?: string): Promise<HomeProfile> {
 
 export async function getProfileOrNull(token?: string): Promise<HomeProfile | null> {
   try {
-    const raw = await apiFetch<Partial<HomeProfile>>('/api/profile', { token })
+    const raw = await apiFetch<ApiProfileRow>('/api/profile', { token })
     return normalizeProfile(raw)
   } catch (error) {
     if (isProfileNotFoundError(error)) {
@@ -79,9 +116,9 @@ export async function createProfile(
   payload: CreateProfilePayload,
   token?: string,
 ): Promise<HomeProfile> {
-  const raw = await apiFetch<Partial<HomeProfile>>('/api/profile', {
+  const raw = await apiFetch<ApiProfileRow>('/api/profile', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(toApiProfileBody(payload)),
     token,
   })
 
@@ -90,22 +127,29 @@ export async function createProfile(
     throw new Error('Invalid profile response after creating your home.')
   }
 
-  return profile
+  return {
+    ...profile,
+    streetAddress: payload.streetAddress.trim(),
+  }
 }
 
 export async function updateProfile(
   payload: UpdateProfilePayload,
   token?: string,
 ): Promise<HomeProfile> {
-  const raw = await apiFetch<Partial<HomeProfile>>('/api/profile', {
+  const raw = await apiFetch<ApiProfileRow>('/api/profile', {
     method: 'PATCH',
-    body: JSON.stringify(payload),
+    body: JSON.stringify(toApiProfileBody(payload)),
     token,
   })
 
   const profile = normalizeProfile(raw)
   if (!profile) {
     throw new Error('Invalid profile response after updating your home.')
+  }
+
+  if (payload.streetAddress !== undefined) {
+    return { ...profile, streetAddress: payload.streetAddress.trim() }
   }
 
   return profile

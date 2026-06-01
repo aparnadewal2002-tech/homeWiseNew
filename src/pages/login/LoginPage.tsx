@@ -1,10 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { useAuth, useSignIn } from '@clerk/clerk-react'
+import { useAuth, useSignIn, useSignUp } from '@clerk/clerk-react'
 import Icon from '@/components/common/Icon'
 import Button from '@/components/ui/Button'
 import Eyebrow from '@/components/ui/Eyebrow'
 import { ROUTES } from '@/constants/routes'
+import {
+  getEmailAuthErrorMessage,
+  isAccountNotFoundError,
+  resolveVerificationModes,
+  verifyEmailCodeSignIn,
+  verifyEmailCodeSignUp,
+  type EmailAuthMode,
+} from '@/lib/clerkEmailAuth'
 
 type AuthStep = 'social' | 'email' | 'verify'
 
@@ -15,8 +23,10 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const { isLoaded: isAuthLoaded, isSignedIn } = useAuth()
   const { isLoaded: isSignInLoaded, signIn, setActive } = useSignIn()
+  const { isLoaded: isSignUpLoaded, signUp } = useSignUp()
 
   const [step, setStep] = useState<AuthStep>('social')
+  const [emailAuthMode, setEmailAuthMode] = useState<EmailAuthMode>('signIn')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [statusMessage, setStatusMessage] = useState('')
@@ -31,18 +41,47 @@ export default function LoginPage() {
     return <Navigate to={ROUTES.OVERVIEW} replace />
   }
 
-  const getErrorMessage = (error: unknown) => {
-    const message = error instanceof Error ? error.message : ''
+  const isAuthReady = isSignInLoaded && isSignUpLoaded
 
-    if (message.includes('identifier')) {
-      return 'Please enter a valid email address.'
+  const startEmailCodeSignIn = async (trimmedEmail: string) => {
+    if (!signIn) {
+      throw new Error('Sign in is not ready yet.')
     }
 
-    if (message.includes('verification')) {
-      return 'This code is invalid or expired. Please try again.'
+    await signIn.create({
+      identifier: trimmedEmail,
+    })
+
+    const emailCodeFactor = signIn.supportedFirstFactors?.find(
+      (factor) => factor.strategy === 'email_code' && 'emailAddressId' in factor,
+    )
+
+    if (!emailCodeFactor || !('emailAddressId' in emailCodeFactor)) {
+      throw new Error('Unable to prepare email verification.')
     }
 
-    return message || 'Something went wrong. Please try again.'
+    await signIn.prepareFirstFactor({
+      strategy: 'email_code',
+      emailAddressId: emailCodeFactor.emailAddressId,
+    })
+
+    setEmailAuthMode('signIn')
+  }
+
+  const startEmailCodeSignUp = async (trimmedEmail: string) => {
+    if (!signUp) {
+      throw new Error('Sign up is not ready yet.')
+    }
+
+    await signUp.create({
+      emailAddress: trimmedEmail,
+    })
+
+    await signUp.prepareEmailAddressVerification({
+      strategy: 'email_code',
+    })
+
+    setEmailAuthMode('signUp')
   }
 
   const handleGoogle = async () => {
@@ -58,7 +97,7 @@ export default function LoginPage() {
       if (error instanceof Error && error.message === "You're already signed in.") {
         navigate(ROUTES.OVERVIEW)
       } else {
-        setErrorMessage(getErrorMessage(error))
+        setErrorMessage(getEmailAuthErrorMessage(error))
       }
     }
   }
@@ -76,13 +115,14 @@ export default function LoginPage() {
       if (error instanceof Error && error.message === "You're already signed in.") {
         navigate(ROUTES.OVERVIEW)
       } else {
-        setErrorMessage(getErrorMessage(error))
+        setErrorMessage(getEmailAuthErrorMessage(error))
       }
     }
   }
 
   const openEmailStep = () => {
     setStep('email')
+    setEmailAuthMode('signIn')
     setErrorMessage('')
     setStatusMessage('')
     setCode('')
@@ -91,7 +131,7 @@ export default function LoginPage() {
   const handleEmailSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!isSignInLoaded || !signIn) {
+    if (!isAuthReady || !signIn || !signUp) {
       return
     }
 
@@ -107,29 +147,21 @@ export default function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      await signIn.create({
-        identifier: trimmedEmail,
-        strategy: 'email_code',
-      })
+      try {
+        await startEmailCodeSignIn(trimmedEmail)
+      } catch (error) {
+        if (!isAccountNotFoundError(error)) {
+          throw error
+        }
 
-      const emailCodeFactor = signIn.supportedFirstFactors?.find(
-        (factor) => factor.strategy === 'email_code' && 'emailAddressId' in factor,
-      )
-
-      if (!emailCodeFactor || !('emailAddressId' in emailCodeFactor)) {
-        throw new Error('Unable to prepare email verification.')
+        await startEmailCodeSignUp(trimmedEmail)
       }
-
-      await signIn.prepareFirstFactor({
-        strategy: 'email_code',
-        emailAddressId: emailCodeFactor.emailAddressId,
-      })
 
       setStep('verify')
       setCode('')
       setStatusMessage(`We sent a verification code to ${trimmedEmail}.`)
     } catch (error) {
-      setErrorMessage(getErrorMessage(error))
+      setErrorMessage(getEmailAuthErrorMessage(error))
     } finally {
       setIsSubmitting(false)
     }
@@ -138,7 +170,7 @@ export default function LoginPage() {
   const handleVerifySubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    if (!isSignInLoaded || !signIn) {
+    if (!isAuthReady || !signIn || !signUp) {
       return
     }
 
@@ -154,23 +186,27 @@ export default function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const result = await signIn.attemptFirstFactor({
-        strategy: 'email_code',
-        code: verificationCode,
-      })
+      const signUpResource = signUp as Parameters<typeof verifyEmailCodeSignUp>[0]
+      const signInResource = signIn as Parameters<typeof verifyEmailCodeSignIn>[0]
+      const modes = resolveVerificationModes(signInResource, signUpResource, emailAuthMode)
 
-      if (result.status === 'complete' && result.createdSessionId) {
-        await setActive({
-          session: result.createdSessionId,
-        })
+      let lastError = 'Verification failed. Request a new code and try again.'
 
-        navigate(ROUTES.OVERVIEW)
-        return
+      for (const mode of modes) {
+        const result =
+          mode === 'signUp'
+            ? await verifyEmailCodeSignUp(signUpResource, setActive, verificationCode)
+            : await verifyEmailCodeSignIn(signInResource, setActive, verificationCode)
+
+        if (result.ok) {
+          navigate(ROUTES.OVERVIEW)
+          return
+        }
+
+        lastError = result.message
       }
 
-      setErrorMessage('Verification is not complete yet. Please try again.')
-    } catch (error) {
-      setErrorMessage(getErrorMessage(error))
+      setErrorMessage(lastError)
     } finally {
       setIsSubmitting(false)
     }
@@ -212,7 +248,7 @@ export default function LoginPage() {
                   size="lg"
                   className="h-12 w-full gap-2"
                   onClick={handleGoogle}
-                  disabled={!isSignInLoaded}
+                  disabled={!isAuthReady}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" className="shrink-0">
                     <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -229,7 +265,7 @@ export default function LoginPage() {
                   size="lg"
                   className="h-12 w-full gap-2"
                   onClick={handleApple}
-                  disabled={!isSignInLoaded}
+                  disabled={!isAuthReady}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--color-canvas-soft)">
                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
@@ -266,7 +302,7 @@ export default function LoginPage() {
                     placeholder="you@example.com"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    disabled={!isSignInLoaded || isSubmitting}
+                    disabled={!isAuthReady || isSubmitting}
                     className={inputClassName}
                   />
                 </label>
@@ -277,7 +313,7 @@ export default function LoginPage() {
                     variant="sage"
                     size="lg"
                     className="h-12 w-full gap-2"
-                    disabled={!isSignInLoaded || isSubmitting}
+                    disabled={!isAuthReady || isSubmitting}
                   >
                     <Icon name="mail" size={15} color="var(--color-canvas-soft)" stroke={1.8} />
                     {isSubmitting ? 'Sending…' : 'Continue with email'}
@@ -311,7 +347,7 @@ export default function LoginPage() {
                     placeholder="Enter 6-digit code"
                     value={code}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                    disabled={!isSignInLoaded || isSubmitting}
+                    disabled={!isAuthReady || isSubmitting}
                     className={inputClassName}
                   />
                 </label>
@@ -322,7 +358,7 @@ export default function LoginPage() {
                     variant="sage"
                     size="lg"
                     className="h-12 w-full"
-                    disabled={!isSignInLoaded || isSubmitting}
+                    disabled={!isAuthReady || isSubmitting}
                   >
                     {isSubmitting ? 'Verifying…' : 'Verify and continue'}
                   </Button>
